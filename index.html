@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Broken Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Funnel+Sans:ital,wght@0,300..800;1,300..800&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0C10;
+  --ink:#ECE7DB;
+  --dim:rgba(236,231,219,.60);
+  --faint:rgba(236,231,219,.30);
+  --hair:rgba(236,231,219,.15);
+  --card:#10131A;
+  --acc:#E8B54D;
+  --serif:'Domine', Georgia, serif;
+  --sans:'Funnel Sans', sans-serif;
+  --mono:'Nanum Gothic Coding', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:var(--sans);color:var(--ink)}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+#stage{position:relative;width:1280px;height:720px;background:var(--bg);overflow:hidden;transform-origin:center center}
+
+/* atmosphere: soft chapter-tinted halo + vignette */
+#halo{position:absolute;left:250px;top:200px;width:940px;height:500px;z-index:1;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--acc) 7.5%, transparent), transparent 72%);
+  transition:background .6s}
+#stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse 95% 85% at 50% 42%, transparent 58%, rgba(0,0,0,.5))}
+
+/* chrome */
+#counter{position:absolute;top:32px;right:46px;z-index:6;font-family:var(--mono);
+  font-size:12.5px;letter-spacing:.16em;color:var(--faint)}
+#counter b{color:var(--acc);font-weight:700}
+
+#nav{position:absolute;left:46px;top:50%;transform:translateY(-50%);z-index:6;
+  display:flex;flex-direction:column;gap:25px}
+.nv{display:flex;align-items:center;gap:13px;transition:opacity .4s}
+.nv .bar{width:3px;height:17px;border-radius:2px;background:var(--hair);transition:all .45s;flex:none}
+.nv .lb{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--faint);
+  transition:color .45s;white-space:nowrap}
+.nv.done .bar{background:rgba(236,231,219,.45)}
+.nv.done .lb{color:var(--dim)}
+.nv.cur .bar{background:var(--acc);box-shadow:0 0 12px color-mix(in srgb, var(--acc) 60%, transparent)}
+.nv.cur .lb{color:var(--acc)}
+
+/* slides */
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:2}
+.slide.cur{opacity:1;pointer-events:auto}
+
+.k{position:absolute;left:210px;top:72px;font-size:13px;font-weight:650;
+  letter-spacing:.26em;color:var(--acc)}
+.k::before{content:"";display:inline-block;width:28px;height:2px;border-radius:1px;background:var(--acc);
+  vertical-align:middle;margin-right:14px;transform:translateY(-1px)}
+.t{position:absolute;left:208px;top:102px;font-family:var(--serif);font-weight:500;
+  font-size:52px;line-height:1.16;color:var(--ink);max-width:960px;letter-spacing:-.005em}
+.t em{font-style:normal;color:var(--acc)}
+.sub{position:absolute;left:212px;top:196px;font-size:16.5px;font-weight:400;color:var(--dim);letter-spacing:.01em}
+
+.fig{position:absolute;inset:0;pointer-events:none}
+.fig svg{position:absolute;inset:0;width:1280px;height:720px;overflow:visible}
+
+/* svg text system */
+.fig text{font-family:var(--sans)}
+text.hd{font-size:13px;letter-spacing:.16em;font-weight:650;fill:var(--dim)}
+text.hda{fill:var(--acc)}
+text.l1{font-size:20px;font-weight:480;fill:var(--ink)}
+text.l1d{fill:var(--dim)}
+text.l1a{fill:var(--acc)}
+text.s1{font-size:14.5px;fill:var(--dim)}
+text.s2{font-size:12.5px;fill:var(--faint)}
+text.mn{font-family:var(--mono);font-size:12px;letter-spacing:.14em;fill:var(--dim)}
+text.mnf{fill:var(--faint)}
+text.mna{fill:var(--acc)}
+text.num{font-family:var(--serif);font-weight:600;fill:var(--acc)}
+.gl{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--acc) 55%,transparent))}
+
+/* reveal engine */
+.slide[data-mode="spot"] .st{transition:opacity .38s ease}
+.slide[data-mode="spot"] .st.dimd{opacity:.16}
+.slide[data-mode="spot"] .st.lit{opacity:1}
+.slide:not([data-mode="spot"]) .st{opacity:0;transform:translateY(8px);
+  transition:opacity .45s ease,transform .45s ease}
+.slide:not([data-mode="spot"]) .st.on{opacity:1;transform:none}
+g.st{transform-box:fill-box}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<div id="halo"></div>
+<div id="counter"><b id="cn">1</b>/<span id="ct">14</span></div>
+<div id="nav"></div>
+
+<!-- ============ CH1 · THE DEAL ============ -->
+
+<!-- 1 · tuition -->
+<section class="slide" data-mode="spot">
+  <div class="k">THE HIDDEN DEAL</div>
+  <div class="t">The boring work was <em>the tuition.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <text class="hd" x="250" y="284">THE WORK</text>
+    <text class="hd hda" x="795" y="284">WHAT IT TAUGHT — FREE</text>
+    <g class="st" data-s="1">
+      <rect x="250" y="298" width="330" height="64" rx="10" fill="var(--card)" stroke="var(--hair)"/>
+      <text class="l1" x="282" y="337">Dig through the documents</text>
+      <line x1="592" y1="330" x2="772" y2="330" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="592" cy="330" r="3.5" fill="var(--acc)"/>
+      <path d="M764 323 L778 330 L764 337" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="795" y="298" width="365" height="64" rx="10" fill="color-mix(in srgb,var(--acc) 8%,transparent)" stroke="color-mix(in srgb,var(--acc) 65%,transparent)" stroke-width="1.3"/>
+      <text class="l1" x="827" y="337">What matters — and what doesn't</text>
+    </g>
+    <g class="st" data-s="2">
+      <rect x="250" y="398" width="330" height="64" rx="10" fill="var(--card)" stroke="var(--hair)"/>
+      <text class="l1" x="282" y="437">Build the first draft</text>
+      <line x1="592" y1="430" x2="772" y2="430" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="592" cy="430" r="3.5" fill="var(--acc)"/>
+      <path d="M764 423 L778 430 L764 437" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="795" y="398" width="365" height="64" rx="10" fill="color-mix(in srgb,var(--acc) 8%,transparent)" stroke="color-mix(in srgb,var(--acc) 65%,transparent)" stroke-width="1.3"/>
+      <text class="l1" x="827" y="437">What good looks like</text>
+    </g>
+    <g class="st" data-s="3">
+      <rect x="250" y="498" width="330" height="64" rx="10" fill="var(--card)" stroke="var(--hair)"/>
+      <text class="l1" x="282" y="537">Check the numbers</text>
+      <line x1="592" y1="530" x2="772" y2="530" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="592" cy="530" r="3.5" fill="var(--acc)"/>
+      <path d="M764 523 L778 530 L764 537" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="795" y="498" width="365" height="64" rx="10" fill="color-mix(in srgb,var(--acc) 8%,transparent)" stroke="color-mix(in srgb,var(--acc) 65%,transparent)" stroke-width="1.3"/>
+      <text class="l1" x="827" y="537">Where the errors hide</text>
+    </g>
+  </svg></div>
+</section>
+
+<!-- 2 · the numbers -->
+<section class="slide" data-mode="spot">
+  <div class="k">ALREADY IN THE NUMBERS</div>
+  <div class="t">Not a prediction.</div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <g class="st" data-s="1">
+      <text class="num gl" x="360" y="402" font-size="124" text-anchor="middle">−35%</text>
+      <text class="l1" x="360" y="454" text-anchor="middle" font-size="19">Entry-level jobs</text>
+      <text class="s1" x="360" y="484" text-anchor="middle">law · consulting · banking</text>
+      <text class="mn" x="360" y="516" text-anchor="middle">IN THREE YEARS</text>
+    </g>
+    <g class="st" data-s="2">
+      <text class="num gl" x="682" y="402" font-size="124" text-anchor="middle">−⅔</text>
+      <text class="l1" x="682" y="454" text-anchor="middle" font-size="19">New analyst classes</text>
+      <text class="s1" x="682" y="484" text-anchor="middle">at some big banks</text>
+    </g>
+    <g class="st" data-s="3">
+      <rect x="880" y="266" width="315" height="336" rx="14" fill="var(--card)" stroke="var(--hair)"/>
+      <text class="hd hda" x="912" y="308">HARVARD STUDY</text>
+      <text class="mn mnf" x="912" y="334">62,000,000 WORKERS</text>
+      <line x1="912" y1="362" x2="1163" y2="362" stroke="var(--hair)"/>
+      <text class="mn" x="912" y="398">JUNIOR ROLES</text>
+      <rect x="912" y="412" width="210" height="32" rx="5" fill="var(--acc)"/>
+      <text x="924" y="433" font-size="13.5" font-weight="650" fill="#0A0C10" letter-spacing=".04em">−10% · 18 MONTHS</text>
+      <text class="mn" x="912" y="496">SENIOR ROLES</text>
+      <rect x="912" y="510" width="16" height="32" rx="4" fill="var(--faint)"/>
+      <text class="mn mnf" x="940" y="531">BARELY MOVE</text>
+      <text class="s2" x="912" y="580">after a company brings in AI</text>
+    </g>
+  </svg></div>
+</section>
+
+<!-- 3 · the ladder -->
+<section class="slide">
+  <div class="k">THE LADDER</div>
+  <div class="t">The bottom rungs <em>are gone.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <!-- rails -->
+    <line x1="570" y1="248" x2="570" y2="668" stroke="rgba(236,231,219,.85)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="750" y1="248" x2="750" y2="668" stroke="rgba(236,231,219,.85)" stroke-width="4" stroke-linecap="round"/>
+    <!-- intact rungs -->
+    <rect x="570" y="286" width="180" height="9" rx="4.5" fill="rgba(236,231,219,.9)"/>
+    <rect x="570" y="346" width="180" height="9" rx="4.5" fill="rgba(236,231,219,.9)"/>
+    <rect x="570" y="406" width="180" height="9" rx="4.5" fill="rgba(236,231,219,.9)"/>
+    <rect x="570" y="466" width="180" height="9" rx="4.5" fill="rgba(236,231,219,.62)"/>
+    <!-- broken rungs: stubs + falling fragments -->
+    <rect x="572" y="526" width="36" height="9" rx="4.5" fill="var(--faint)"/>
+    <rect x="712" y="526" width="36" height="9" rx="4.5" fill="var(--faint)"/>
+    <rect x="626" y="546" width="72" height="9" rx="4.5" fill="var(--faint)" transform="rotate(-13 662 550)" opacity=".55"/>
+    <rect x="572" y="586" width="30" height="9" rx="4.5" fill="var(--faint)"/>
+    <rect x="718" y="586" width="30" height="9" rx="4.5" fill="var(--faint)"/>
+    <rect x="638" y="610" width="52" height="9" rx="4.5" fill="var(--faint)" transform="rotate(10 664 614)" opacity=".4"/>
+    <rect x="572" y="646" width="26" height="9" rx="4.5" fill="var(--faint)"/>
+    <rect x="722" y="646" width="26" height="9" rx="4.5" fill="var(--faint)"/>
+    <!-- saw cut -->
+    <g class="gl">
+      <line x1="646" y1="518" x2="662" y2="536" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="658" y1="518" x2="674" y2="536" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <!-- leaders + labels -->
+    <line x1="756" y1="290" x2="792" y2="290" stroke="var(--hair)"/>
+    <circle cx="796" cy="290" r="2.5" fill="var(--dim)"/>
+    <text class="l1" x="810" y="297">The expert — decides and judges</text>
+    <line x1="756" y1="590" x2="792" y2="590" stroke="var(--hair)"/>
+    <circle cx="796" cy="590" r="2.5" fill="var(--acc)"/>
+    <text class="l1 l1a" x="810" y="597">The grunt work — handed to AI</text>
+    <text class="s2" x="810" y="625">in every field at once</text>
+  </svg></div>
+</section>
+
+<!-- ============ CH2 · THE ALARM ============ -->
+
+<!-- 4 · radiologists -->
+<section class="slide">
+  <div class="k">REMEMBER THE RADIOLOGISTS</div>
+  <div class="t">Jobs don't disappear. <em>They change shape.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <defs>
+      <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--acc)" stop-opacity=".16"/>
+        <stop offset="1" stop-color="var(--acc)" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <line x1="280" y1="590" x2="1160" y2="590" stroke="var(--hair)"/>
+    <!-- reality area + line -->
+    <path d="M300 470 C 560 455, 850 395, 1100 330 L1100 590 L300 590 Z" fill="url(#gA)"/>
+    <path class="gl" d="M300 470 C 560 455, 850 395, 1100 330" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
+    <circle class="gl" cx="1100" cy="330" r="5.5" fill="var(--acc)"/>
+    <!-- prediction -->
+    <path d="M300 350 C 560 375, 850 470, 1100 555" fill="none" stroke="var(--faint)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <text class="mn mnf" x="316" y="322">THE 2016 PREDICTION — “THEY'LL BE REPLACED”</text>
+    <text class="mn mna" x="1156" y="272" text-anchor="end">RADIOLOGISTS WORKING TODAY</text>
+    <text x="1156" y="300" text-anchor="end" font-size="21" font-weight="650" fill="var(--acc)">More — not fewer</text>
+    <line x1="300" y1="590" x2="300" y2="600" stroke="var(--faint)"/>
+    <line x1="1100" y1="590" x2="1100" y2="600" stroke="var(--faint)"/>
+    <text class="mn" x="300" y="626" text-anchor="middle">2016</text>
+    <text class="mn" x="1100" y="626" text-anchor="middle">TODAY</text>
+  </svg></div>
+</section>
+
+<!-- 5 · two kinds of wrong -->
+<section class="slide">
+  <div class="k">YOUR ALARM</div>
+  <div class="t">AI's mistakes <em>don't look like mistakes.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <line x1="720" y1="252" x2="720" y2="640" stroke="var(--hair)"/>
+    <g class="st" data-s="1">
+      <text class="hd" x="475" y="280" text-anchor="middle">A PERSON'S WEAK WORK</text>
+      <text class="s2" x="475" y="304" text-anchor="middle">sloppy · gapped · rushed</text>
+      <rect x="345" y="322" width="260" height="248" rx="10" fill="var(--card)" stroke="var(--hair)"/>
+      <rect x="375" y="352" width="150" height="7" rx="3.5" fill="rgba(236,231,219,.5)"/>
+      <rect x="375" y="382" width="190" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="387" y="410" width="168" height="6" rx="3" fill="var(--faint)" transform="rotate(1.6 387 410)"/>
+      <rect x="375" y="438" width="190" height="40" rx="4" fill="none" stroke="var(--faint)" stroke-dasharray="3 5"/>
+      <path d="M375 505 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0" fill="none" stroke="var(--faint)" stroke-width="2"/>
+      <rect x="375" y="530" width="160" height="6" rx="3" fill="var(--faint)"/>
+      <!-- ringing bell -->
+      <g class="gl">
+        <path d="M394 616 c0 -11 5 -17 13 -17 s13 6 13 17 l4 6 h-34 z" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M403 626 a4.5 4.5 0 0 0 9 0" fill="none" stroke="var(--acc)" stroke-width="1.8"/>
+        <path d="M384 604 a26 26 0 0 1 5 -8" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+        <path d="M430 604 a26 26 0 0 0 -5 -8" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+      </g>
+      <text class="mn mna" x="448" y="622">YOUR ALARM RINGS</text>
+    </g>
+    <g class="st" data-s="2">
+      <text class="hd" x="965" y="280" text-anchor="middle">AI'S WRONG WORK</text>
+      <text class="s2" x="965" y="304" text-anchor="middle">polished · complete · confident</text>
+      <rect x="835" y="322" width="260" height="248" rx="10" fill="var(--card)" stroke="var(--hair)"/>
+      <rect x="865" y="352" width="150" height="7" rx="3.5" fill="rgba(236,231,219,.5)"/>
+      <rect x="865" y="382" width="200" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="865" y="410" width="200" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="865" y="438" width="200" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="865" y="466" width="200" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="865" y="494" width="200" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="865" y="530" width="140" height="6" rx="3" fill="var(--faint)"/>
+      <line class="gl" x1="865" y1="469" x2="1065" y2="469" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
+      <text class="mn mna" x="1104" y="473">← THE ERROR</text>
+      <!-- silent bell -->
+      <path d="M879 616 c0 -11 5 -17 13 -17 s13 6 13 17 l4 6 h-34 z" fill="none" stroke="var(--faint)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M888 626 a4.5 4.5 0 0 0 9 0" fill="none" stroke="var(--faint)" stroke-width="1.6"/>
+      <line x1="874" y1="628" x2="914" y2="596" stroke="var(--faint)" stroke-width="1.6"/>
+      <text class="mn mnf" x="933" y="622">YOUR ALARM STAYS QUIET</text>
+    </g>
+  </svg></div>
+</section>
+
+<!-- 6 · the moving spot -->
+<section class="slide" data-steps="2" id="s-move">
+  <div class="k">THE PATTERN</div>
+  <div class="t">The valuable spot <em>keeps moving.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <rect x="280" y="560" width="250" height="46" rx="9" fill="#141821" stroke="var(--hair)"/>
+    <text class="mn" x="405" y="589" text-anchor="middle">DO THE WORK</text>
+    <line x1="530" y1="560" x2="560" y2="496" stroke="var(--hair)"/>
+    <rect x="560" y="450" width="250" height="46" rx="9" fill="#141821" stroke="var(--hair)"/>
+    <text class="mn" x="685" y="479" text-anchor="middle">CHECK THE WORK</text>
+    <line x1="810" y1="450" x2="840" y2="386" stroke="var(--hair)"/>
+    <rect x="840" y="340" width="250" height="46" rx="9" fill="#141821" stroke="var(--hair)"/>
+    <text class="mn" x="965" y="369" text-anchor="middle">DECIDE &amp; JUDGE</text>
+
+    <g class="you y1 gl"><rect x="394" y="511" width="21" height="21" rx="3" transform="rotate(45 405 522)" fill="var(--acc)"/><text class="mn mna" x="405" y="496" text-anchor="middle">YOU</text></g>
+    <g class="you y2 gl"><rect x="674" y="401" width="21" height="21" rx="3" transform="rotate(45 685 412)" fill="var(--acc)"/><text class="mn mna" x="685" y="386" text-anchor="middle">YOU</text></g>
+    <g class="you y3 gl"><rect x="954" y="291" width="21" height="21" rx="3" transform="rotate(45 965 302)" fill="var(--acc)"/><text class="mn mna" x="965" y="276" text-anchor="middle">YOU</text></g>
+
+    <g class="ai a1"><rect x="382" y="504" width="46" height="27" rx="13.5" fill="none" stroke="var(--faint)" stroke-width="1.3"/><text class="mn mnf" x="405" y="522" text-anchor="middle">AI</text></g>
+    <g class="ai a2"><rect x="662" y="394" width="46" height="27" rx="13.5" fill="none" stroke="var(--faint)" stroke-width="1.3"/><text class="mn mnf" x="685" y="412" text-anchor="middle">AI</text></g>
+    <text class="mn mna achk" x="685" y="440" text-anchor="middle">AI CHECKS AI</text>
+
+  </svg></div>
+</section>
+<style>
+#s-move .you,#s-move .ai,#s-move .achk{opacity:0;transition:opacity .4s}
+#s-move[data-cur="0"] .y1{opacity:1}
+#s-move[data-cur="1"] .y2{opacity:1}
+#s-move[data-cur="1"] .a1{opacity:1}
+#s-move[data-cur="2"] .y3{opacity:1}
+#s-move[data-cur="2"] .a1,#s-move[data-cur="2"] .a2{opacity:1}
+#s-move[data-cur="2"] .achk{opacity:1}
+</style>
+
+<!-- ============ CH3 · THE PLAYBOOK ============ -->
+
+<!-- 7 · deloitte -->
+<section class="slide">
+  <div class="k">ACCOUNTING · DELOITTE</div>
+  <div class="t">Trained to <em>find the mistake.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <text class="hd" x="260" y="300">THE OLD PROGRAM — THREE YEARS</text>
+    <rect x="260" y="322" width="330" height="90" rx="10" fill="var(--card)" stroke="var(--hair)"/>
+    <text class="l1 l1d" x="292" y="375">Do the busy work</text>
+    <line x1="290" y1="368" x2="452" y2="368" stroke="var(--dim)" stroke-width="1.5"/>
+
+    <text class="mn mnf" x="688" y="346" text-anchor="middle">REBUILT</text>
+    <line x1="622" y1="367" x2="752" y2="367" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M744 360 L758 367 L744 374" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <text class="hd hda" x="800" y="300">THE NEW PROGRAM</text>
+    <rect x="800" y="322" width="390" height="82" rx="10" fill="color-mix(in srgb,var(--acc) 7%,transparent)" stroke="color-mix(in srgb,var(--acc) 70%,transparent)" stroke-width="1.3"/>
+    <text class="l1" x="832" y="371" font-size="21">Find the mistake</text>
+    <rect x="800" y="424" width="390" height="82" rx="10" fill="color-mix(in srgb,var(--acc) 7%,transparent)" stroke="color-mix(in srgb,var(--acc) 70%,transparent)" stroke-width="1.3"/>
+    <text x="832" y="473" font-size="21" font-weight="480" fill="var(--ink)">Explain <tspan fill="var(--acc)" font-weight="650">why</tspan> it's wrong</text>
+    <ellipse id="whyring" cx="934" cy="466" rx="34" ry="22" fill="none" stroke="var(--acc)" stroke-width="1.6" opacity=".9"/>
+    <text class="s1" x="800" y="552">Not “the number is off” — <tspan fill="var(--ink)">why</tspan> it's off.</text>
+  </svg></div>
+</section>
+
+<!-- 8 · wall street -->
+<section class="slide" data-mode="spot">
+  <div class="k">WALL STREET · NEW BANKERS</div>
+  <div class="t">The drill: <em>side by side.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <rect x="880" y="248" width="280" height="32" rx="16" fill="none" stroke="var(--acc)" stroke-dasharray="3 5" opacity=".85"/>
+    <text class="mn mna" x="1020" y="269" text-anchor="middle" font-size="11">A SCRIMMAGE — NOT THE GAME</text>
+    <g class="st" data-s="1">
+      <rect x="240" y="300" width="280" height="260" rx="12" fill="var(--card)" stroke="var(--hair)"/>
+      <text class="hd" x="268" y="340" fill="var(--ink)">01 — BY HAND</text>
+      <rect x="268" y="376" width="150" height="7" rx="3.5" fill="var(--faint)" transform="rotate(1 268 376)"/>
+      <rect x="268" y="406" width="190" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="280" y="434" width="150" height="6" rx="3" fill="var(--faint)" transform="rotate(-1.5 280 434)"/>
+      <rect x="268" y="462" width="120" height="6" rx="3" fill="var(--faint)"/>
+      <text class="s1" x="268" y="534">rough is fine</text>
+    </g>
+    <g class="st" data-s="2">
+      <rect x="560" y="300" width="280" height="260" rx="12" fill="var(--card)" stroke="var(--hair)"/>
+      <text class="hd" x="588" y="340" fill="var(--ink)">02 — SAME TASK → AI</text>
+      <rect x="588" y="376" width="190" height="7" rx="3.5" fill="var(--faint)"/>
+      <rect x="588" y="406" width="190" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="588" y="434" width="190" height="6" rx="3" fill="var(--faint)"/>
+      <rect x="588" y="462" width="140" height="6" rx="3" fill="var(--faint)"/>
+      <text class="s1" x="588" y="534">full speed</text>
+    </g>
+    <g class="st" data-s="3">
+      <rect x="880" y="300" width="280" height="260" rx="12" fill="color-mix(in srgb,var(--acc) 5%,transparent)" stroke="var(--acc)" stroke-width="1.6"/>
+      <text class="hd hda" x="908" y="340">03 — COMPARE</text>
+      <rect x="908" y="364" width="100" height="140" rx="7" fill="#0C0F15" stroke="var(--hair)"/>
+      <rect x="1032" y="364" width="100" height="140" rx="7" fill="#0C0F15" stroke="var(--hair)"/>
+      <line x1="1008" y1="400" x2="1032" y2="400" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="1008" y1="452" x2="1032" y2="452" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round"/>
+      <text class="s1" x="908" y="534" fill="var(--acc)">where the learning lives</text>
+    </g>
+  </svg></div>
+</section>
+
+<!-- 9 · software -->
+<section class="slide">
+  <div class="k">SOFTWARE · FURTHEST AHEAD</div>
+  <div class="t">Developers become <em>orchestrators.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <!-- the human moves above production and review -->
+    <rect class="gl" x="470" y="238" width="500" height="76" rx="38" fill="var(--acc)"/>
+    <text x="720" y="284" text-anchor="middle" font-size="15" font-weight="760" letter-spacing=".15em" fill="#09100E">HUMAN ORCHESTRATOR</text>
+
+    <line x1="720" y1="314" x2="720" y2="344" stroke="var(--acc)" stroke-width="2"/>
+    <line x1="382" y1="344" x2="1058" y2="344" stroke="color-mix(in srgb,var(--acc) 48%,transparent)" stroke-width="1.5"/>
+    <line x1="382" y1="344" x2="382" y2="364" stroke="color-mix(in srgb,var(--acc) 48%,transparent)" stroke-width="1.5"/>
+    <line x1="720" y1="344" x2="720" y2="364" stroke="color-mix(in srgb,var(--acc) 48%,transparent)" stroke-width="1.5"/>
+    <line x1="1058" y1="344" x2="1058" y2="364" stroke="color-mix(in srgb,var(--acc) 48%,transparent)" stroke-width="1.5"/>
+
+    <text class="mn mna" x="382" y="394" text-anchor="middle">SETS PRIORITIES</text>
+    <text class="mn mna" x="720" y="394" text-anchor="middle">BUILDS THE PROCESS</text>
+    <text class="mn mna" x="1058" y="394" text-anchor="middle">FOCUSES ATTENTION</text>
+
+    <!-- the machine handles the volume underneath -->
+    <rect x="278" y="448" width="884" height="116" rx="18" fill="#0D1118" stroke="var(--hair)"/>
+    <rect x="304" y="474" width="220" height="64" rx="11" fill="color-mix(in srgb,var(--acc) 6%,transparent)" stroke="color-mix(in srgb,var(--acc) 48%,transparent)"/>
+    <text class="mn mna" x="414" y="511" text-anchor="middle">AI DOES THE WORK</text>
+
+    <line x1="526" y1="506" x2="592" y2="506" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M582 498 L596 506 L582 514" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="600" y="474" width="220" height="64" rx="11" fill="color-mix(in srgb,var(--acc) 6%,transparent)" stroke="color-mix(in srgb,var(--acc) 48%,transparent)"/>
+    <text class="mn mna" x="710" y="511" text-anchor="middle">AI CHECKS THE WORK</text>
+
+    <line x1="822" y1="506" x2="888" y2="506" stroke="var(--acc)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M878 498 L892 506 L878 514" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="896" y="474" width="240" height="64" rx="11" fill="color-mix(in srgb,var(--acc) 6%,transparent)" stroke="color-mix(in srgb,var(--acc) 48%,transparent)"/>
+    <text class="mn mna" x="1016" y="511" text-anchor="middle">OUTPUT MULTIPLIES</text>
+
+    <text class="s1" x="720" y="612" text-anchor="middle">Too much for one person to check line by line.</text>
+  </svg></div>
+</section>
+
+<!-- ============ CH4 · THE TRADE ============ -->
+
+<!-- 10 · un-baked -->
+<section class="slide" data-mode="spot">
+  <div class="k">THE ONE IDEA</div>
+  <div class="t">Work stopped training you <em>for free.</em></div>
+  <div class="sub">Like exercise — practice became a thing you choose.</div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <g class="st" data-s="1">
+      <text class="hd" x="280" y="296">FOR A HUNDRED YEARS</text>
+      <rect x="280" y="318" width="360" height="250" rx="12" fill="#0F1219" stroke="rgba(236,231,219,.55)" stroke-width="1.6"/>
+      <text class="l1" x="312" y="366">The work</text>
+      <rect x="320" y="412" width="230" height="122" rx="10" fill="color-mix(in srgb,var(--acc) 9%,transparent)" stroke="color-mix(in srgb,var(--acc) 75%,transparent)" stroke-width="1.4"/>
+      <text class="mn mna" x="352" y="462">PRACTICE</text>
+      <text class="s2" x="352" y="490">baked in — free</text>
+    </g>
+    <g class="st" data-s="2">
+      <text class="hd hda" x="760" y="296">NOW</text>
+      <rect x="760" y="318" width="300" height="250" rx="12" fill="#0F1219" stroke="rgba(236,231,219,.55)" stroke-width="1.6"/>
+      <text class="l1" x="792" y="366">The work</text>
+      <rect x="792" y="402" width="52" height="28" rx="14" fill="none" stroke="var(--faint)" stroke-width="1.3"/>
+      <text class="mn mnf" x="818" y="421" text-anchor="middle">AI</text>
+      <line x1="1060" y1="450" x2="1105" y2="450" stroke="var(--faint)" stroke-dasharray="3 6"/>
+      <rect x="1105" y="392" width="138" height="112" rx="10" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="4 6"/>
+      <text class="mn mna" x="1174" y="442" text-anchor="middle">PRACTICE</text>
+      <text class="s2" x="1174" y="470" text-anchor="middle">now a choice</text>
+    </g>
+  </svg></div>
+</section>
+
+<!-- 11 · the compare habit -->
+<section class="slide">
+  <div class="k">MOVE 1 · THE COMPARE HABIT</div>
+  <div class="t">Every gap <em>teaches.</em></div>
+  <div class="sub">One task that matters · a rough first pass · half an hour.</div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <rect x="300" y="262" width="300" height="248" rx="12" fill="var(--card)" stroke="var(--hair)"/>
+    <text class="hd" x="332" y="300" fill="var(--ink)">YOURS</text>
+    <rect x="332" y="330" width="170" height="6" rx="3" fill="var(--faint)" transform="rotate(1 332 330)"/>
+    <rect x="332" y="358" width="220" height="6" rx="3" fill="var(--faint)"/>
+    <rect x="344" y="386" width="160" height="6" rx="3" fill="var(--faint)" transform="rotate(-1 344 386)"/>
+    <rect x="332" y="414" width="200" height="6" rx="3" fill="var(--faint)"/>
+    <rect x="332" y="468" width="130" height="6" rx="3" fill="var(--faint)"/>
+    <line x1="620" y1="386" x2="720" y2="386" stroke="var(--hair)"/>
+    <line x1="620" y1="380" x2="620" y2="392" stroke="var(--hair)"/>
+    <line x1="720" y1="380" x2="720" y2="392" stroke="var(--hair)"/>
+    <rect x="740" y="262" width="300" height="248" rx="12" fill="var(--card)" stroke="var(--hair)"/>
+    <text class="hd" x="772" y="300" fill="var(--ink)">AI'S</text>
+    <rect x="772" y="330" width="230" height="6" rx="3" fill="var(--faint)"/>
+    <rect x="772" y="358" width="230" height="6" rx="3" fill="var(--faint)"/>
+    <rect x="772" y="386" width="230" height="6" rx="3" fill="var(--faint)"/>
+    <rect x="772" y="414" width="230" height="6" rx="3" fill="var(--faint)"/>
+    <rect x="772" y="468" width="170" height="6" rx="3" fill="var(--faint)"/>
+
+    <g>
+      <rect x="740" y="436" width="5" height="18" rx="2" fill="var(--acc)"/>
+      <rect class="gl" x="772" y="442" width="230" height="6" rx="3" fill="var(--acc)"/>
+      <line x1="890" y1="522" x2="890" y2="548" stroke="var(--hair)"/>
+      <path d="M883 542 L890 552 L897 542" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="l1" x="890" y="582" text-anchor="middle">It caught what you missed</text>
+      <text class="mn mna" x="890" y="610" text-anchor="middle">YOUR WEAK SPOT</text>
+    </g>
+    <g>
+      <rect x="300" y="436" width="5" height="18" rx="2" fill="var(--acc)"/>
+      <rect class="gl" x="332" y="442" width="200" height="6" rx="3" fill="var(--acc)"/>
+      <line x1="450" y1="522" x2="450" y2="548" stroke="var(--hair)"/>
+      <path d="M443 542 L450 552 L457 542" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="l1" x="450" y="582" text-anchor="middle">You caught what it missed</text>
+      <text class="mn mna" x="450" y="610" text-anchor="middle">ITS LIMIT</text>
+    </g>
+  </svg></div>
+</section>
+
+<!-- 12 · the moving boundary -->
+<section class="slide" data-steps="2" id="s-boundary">
+  <div class="k">MOVE 2 · TRADE ON PURPOSE</div>
+  <div class="t">The line <em>keeps moving.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <defs>
+      <clipPath id="spectrumClip"><rect x="258" y="322" width="884" height="184" rx="18"/></clipPath>
+      <linearGradient id="aiField" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/>
+        <stop offset="1" stop-color="var(--acc)" stop-opacity=".10"/>
+      </linearGradient>
+    </defs>
+
+    <text class="hd hda" x="258" y="262">AI HANDLES</text>
+    <text class="hd" x="1142" y="262" text-anchor="end">YOU KEEP — FOR NOW</text>
+
+    <rect x="258" y="322" width="884" height="184" rx="18" fill="#0E1219" stroke="var(--hair)" stroke-width="1.4"/>
+    <g clip-path="url(#spectrumClip)">
+      <rect class="ai-field" x="258" y="322" width="221" height="184" fill="url(#aiField)"/>
+      <line x1="479" y1="322" x2="479" y2="506" stroke="var(--hair)"/>
+      <line x1="700" y1="322" x2="700" y2="506" stroke="var(--hair)"/>
+      <line x1="921" y1="322" x2="921" y2="506" stroke="var(--hair)"/>
+    </g>
+
+    <text class="mn" x="368" y="378" text-anchor="middle">EXECUTE</text>
+    <text class="s1" x="368" y="420" text-anchor="middle">easy to check</text>
+    <text class="s2" x="368" y="452" text-anchor="middle">mistakes are cheap</text>
+
+    <text class="mn" x="589" y="378" text-anchor="middle">DRAFT</text>
+    <text class="s1" x="589" y="420" text-anchor="middle">AI is clearly better</text>
+    <text class="s2" x="589" y="452" text-anchor="middle">review the result</text>
+
+    <text class="mn" x="810" y="378" text-anchor="middle">REVIEW</text>
+    <text class="s1" x="810" y="420" text-anchor="middle">stakes are high</text>
+    <text class="s2" x="810" y="452" text-anchor="middle">trade only after proof</text>
+
+    <text class="mn" x="1031" y="378" text-anchor="middle">DECIDE · JUDGE</text>
+    <text class="s1" x="1031" y="420" text-anchor="middle">human accountable</text>
+    <text class="s2" x="1031" y="452" text-anchor="middle">move yourself here</text>
+
+    <g class="boundary">
+      <line class="gl" x1="479" y1="302" x2="479" y2="530" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
+      <rect x="404" y="286" width="150" height="34" rx="17" fill="var(--acc)"/>
+      <text x="479" y="308" text-anchor="middle" font-size="11.5" font-weight="760" letter-spacing=".12em" fill="#0A0C10">READY TO TRADE</text>
+    </g>
+
+    <line x1="650" y1="586" x2="1118" y2="586" stroke="var(--hair)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M1106 577 L1122 586 L1106 595" fill="none" stroke="var(--acc)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="mn mna" x="884" y="566" text-anchor="middle">MOVE TOWARD HIGHER-ORDER JUDGMENT</text>
+  </svg></div>
+</section>
+<style>
+#s-boundary .ai-field{transition:width .65s cubic-bezier(.2,.8,.2,1)}
+#s-boundary .boundary{transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+#s-boundary[data-cur="1"] .ai-field{width:442px}
+#s-boundary[data-cur="1"] .boundary{transform:translateX(221px)}
+#s-boundary[data-cur="2"] .ai-field{width:663px}
+#s-boundary[data-cur="2"] .boundary{transform:translateX(442px)}
+</style>
+
+<!-- ============ CH5 · THE CHOICE ============ -->
+
+<!-- 13 · the close -->
+<section class="slide" data-mode="spot">
+  <div class="k">THE CHOICE</div>
+  <div class="t">Decide. Practice. Trade. <em>Repeat.</em></div>
+  <div class="fig"><svg viewBox="0 0 1280 720">
+    <!-- exact center-to-center connectors in the gaps between cards -->
+    <line x1="622" y1="328" x2="754" y2="328" stroke="var(--faint)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M748 320 L762 328 L748 336" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <line x1="957" y1="400" x2="957" y2="472" stroke="var(--faint)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M949 466 L957 480 L965 466" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <line x1="768" y1="558" x2="636" y2="558" stroke="var(--faint)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M642 550 L628 558 L642 566" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <line x1="433" y1="488" x2="433" y2="416" stroke="var(--faint)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M425 422 L433 408 L441 422" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <circle cx="695" cy="443" r="42" fill="color-mix(in srgb,var(--acc) 5%,transparent)" stroke="var(--hair)"/>
+    <text class="mn mna" x="695" y="448" text-anchor="middle">REPEAT</text>
+
+    <g class="st" data-s="1">
+      <rect x="258" y="270" width="350" height="116" rx="15" fill="#12151D" stroke="var(--acc)" stroke-width="1.4"/>
+      <text class="mn mna" x="288" y="304">01</text>
+      <text class="l1" x="328" y="335">DECIDE</text>
+      <text class="s1" x="328" y="364">What must human eyes still judge?</text>
+    </g>
+    <g class="st" data-s="2">
+      <rect x="782" y="270" width="350" height="116" rx="15" fill="#12151D" stroke="var(--acc)" stroke-width="1.4"/>
+      <text class="mn mna" x="812" y="304">02</text>
+      <text class="l1" x="852" y="335">PRACTICE</text>
+      <text class="s1" x="852" y="364">Run the compare drill there.</text>
+    </g>
+    <g class="st" data-s="3">
+      <rect x="782" y="500" width="350" height="116" rx="15" fill="#12151D" stroke="var(--acc)" stroke-width="1.4"/>
+      <text class="mn mna" x="812" y="534">03</text>
+      <text class="l1" x="852" y="565">TRADE</text>
+      <text class="s1" x="852" y="594">When AI proves reliable.</text>
+    </g>
+    <g class="st" data-s="4">
+      <rect x="258" y="500" width="350" height="116" rx="15" fill="#12151D" stroke="var(--acc)" stroke-width="1.4"/>
+      <text class="mn mna" x="288" y="534">04</text>
+      <text class="l1" x="328" y="565">REVISIT</text>
+      <text class="s1" x="328" y="594">Every few months.</text>
+    </g>
+  </svg></div>
+</section>
+
+</div></div>
+
+<script>
+const CH=[
+  {label:'THE DEAL',   acc:'#E8B54D', start:0},
+  {label:'THE ALARM',  acc:'#E5745A', start:3},
+  {label:'PLAYBOOK',   acc:'#4FC9A8', start:6},
+  {label:'THE TRADE',  acc:'#7FA8F0', start:9},
+  {label:'THE CHOICE', acc:'#E3DCCB', start:12},
+];
+const slides=[...document.querySelectorAll('.slide')];
+document.getElementById('ct').textContent=slides.length;
+
+const nav=document.getElementById('nav');
+CH.forEach(c=>{
+  const d=document.createElement('div');
+  d.className='nv';
+  d.innerHTML=`<span class="bar"></span><span class="lb">${c.label}</span>`;
+  nav.appendChild(d);
+});
+const nvs=[...nav.children];
+
+function chapterOf(idx){let c=0;CH.forEach((ch,ci)=>{if(idx>=ch.start)c=ci;});return c;}
+function stepsOf(sl){
+  if(sl.dataset.steps!==undefined) return +sl.dataset.steps;
+  const els=[...sl.querySelectorAll('[data-s]')];
+  return els.length? Math.max(...els.map(e=>+e.dataset.s)) : 0;
+}
+function minOf(sl){ return sl.dataset.mode==='spot' ? 1 : 0; }
+
+let i=0, s=0;
+function render(){
+  const ci=chapterOf(i);
+  document.documentElement.style.setProperty('--acc', CH[ci].acc);
+  slides.forEach((sl,x)=>sl.classList.toggle('cur',x===i));
+  nvs.forEach((n,x)=>{n.classList.toggle('cur',x===ci);n.classList.toggle('done',x<ci);});
+  document.getElementById('cn').textContent=i+1;
+  const sl=slides[i];
+  sl.dataset.cur=s;
+  sl.querySelectorAll('[data-s]').forEach(e=>{
+    const n=+e.dataset.s;
+    if(sl.dataset.mode==='spot'){
+      e.classList.toggle('lit',n===s);
+      e.classList.toggle('dimd',n!==s);
+      e.classList.remove('on');
+    }else{
+      e.classList.toggle('on',n<=s);
+    }
+  });
+}
+function go(dir){
+  const sl=slides[i];
+  if(dir>0){
+    if(s<stepsOf(sl)) s++;
+    else if(i<slides.length-1){ i++; s=minOf(slides[i]); }
+  }else{
+    if(s>minOf(sl)) s--;
+    else if(i>0){ i--; s=stepsOf(slides[i]); }
+  }
+  render();
+}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(1);}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+});
+s=minOf(slides[0]);
+render();
+
+function fit(){
+  const sx=innerWidth/1280;
+  const sy=innerHeight/720;
+  document.getElementById('stage').style.transform=`scale(${sx},${sy})`;
+}
+addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>
